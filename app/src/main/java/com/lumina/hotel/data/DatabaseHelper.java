@@ -15,6 +15,7 @@ import com.lumina.hotel.util.PriceUtils;
 import com.lumina.hotel.util.PasswordUtil;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -36,7 +37,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "HotelBooking.db";
     // v2: thêm auth_provider + google_id vào users (cho Google Sign-In ở Giai đoạn 2),
     // password cho phép NULL, thêm UNIQUE(booking_id) vào payments.
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     /** Thể hiện dùng chung cho cả app (Singleton). volatile để an toàn giữa các luồng. */
     private static volatile DatabaseHelper instance;
@@ -267,10 +268,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Dự án học tập: chấp nhận xoá sạch và tạo lại khi đổi cấu trúc.
-        // Sản phẩm thật sẽ phải viết lệnh ALTER TABLE để giữ dữ liệu người dùng.
-        for (String sql : SQL_DROP_ALL) db.execSQL(sql);
-        onCreate(db);
+        if (oldVersion < 2) {
+            // Phiên bản 2 thay đổi cấu trúc bảng; tạo lại cho các bản rất cũ.
+            for (String sql : SQL_DROP_ALL) db.execSQL(sql);
+            onCreate(db);
+            return;
+        }
+
+        if (oldVersion < 3) {
+            db.beginTransaction();
+            try {
+                seedMonthlyDashboardBookings(db);
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+        }
     }
 
     // ====================================================================
@@ -297,6 +310,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             seedAmenities(db, typeIds);
             seedRooms(db, typeIds);
             seedBookings(db, userIds, typeIds);
+            seedMonthlyDashboardBookings(db, userIds, typeIds);
             seedReviews(db, userIds, typeIds);
             refreshRatingCache(db);
             seedPromotions(db);
@@ -563,6 +577,78 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     ? pickFreeRoom(db, typeIds[t]) : 0;
             insertBooking(db, userIds[userIdx], typeIds[t], roomId, prices[t],
                     checkIn, nights, 2, status, createdAt, methods[i % 3], true);
+        }
+    }
+
+    /**
+     * Thêm dữ liệu doanh thu mẫu cho tháng 11 và 12 của năm hiện tại để Dashboard
+     * có đủ điểm biểu đồ khi người dùng chọn hai tháng này.
+     */
+    private void seedMonthlyDashboardBookings(SQLiteDatabase db, long[] userIds, long[] typeIds) {
+        int year = Calendar.getInstance().get(Calendar.YEAR);
+        int[] novemberDays = {1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30};
+        int[] decemberDays = {1, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30};
+        int[] typePattern = {1, 0, 2, 1, 3, 0, 4, 1, 2, 0, 3, 1, 4, 2, 0, 1};
+        int[] nightsPattern = {2, 1, 3, 2, 2, 1, 2, 3, 1, 2, 2, 1, 3, 2, 1, 2};
+        long[] prices = {1_500_000L, 2_500_000L, 4_200_000L, 3_800_000L, 5_200_000L};
+        String[] methods = {PaymentMethod.VNPAY, PaymentMethod.MOMO, PaymentMethod.CARD};
+
+        insertMonthlyBookings(db, year, 11, novemberDays, userIds, typeIds,
+                typePattern, nightsPattern, prices, methods);
+        insertMonthlyBookings(db, year, 12, decemberDays, userIds, typeIds,
+                typePattern, nightsPattern, prices, methods);
+    }
+
+    /** Phiên bản nâng cấp dùng các tài khoản và loại phòng có sẵn trong database. */
+    private void seedMonthlyDashboardBookings(SQLiteDatabase db) {
+        long[] userIds = {
+                0,
+                findId(db, "users", "email", "khoa.tran@email.com"),
+                findId(db, "users", "email", "an.nguyen@email.com"),
+                findId(db, "users", "email", "hong.le@email.com"),
+                findId(db, "users", "email", "bao.pham@email.com"),
+                findId(db, "users", "email", "mai.hoang@email.com"),
+                findId(db, "users", "email", "ha.dang@email.com")
+        };
+        long[] typeIds = {
+                findId(db, "room_types", "type_name", "Standard Garden"),
+                findId(db, "room_types", "type_name", "Deluxe Ocean View"),
+                findId(db, "room_types", "type_name", "Suite Executive"),
+                findId(db, "room_types", "type_name", "Pool Villa"),
+                findId(db, "room_types", "type_name", "Family Suite")
+        };
+        seedMonthlyDashboardBookings(db, userIds, typeIds);
+    }
+
+    private void insertMonthlyBookings(SQLiteDatabase db, int year, int month, int[] days,
+                                       long[] userIds, long[] typeIds, int[] typePattern,
+                                       int[] nightsPattern, long[] prices, String[] methods) {
+        long today = DateUtils.today();
+        for (int i = 0; i < days.length; i++) {
+            int typeIndex = typePattern[i % typePattern.length];
+            long userId = userIds[1 + (i % 6)];
+            long typeId = typeIds[typeIndex];
+            if (userId <= 0 || typeId <= 0) continue;
+
+            long createdAt = DateUtils.dateOf(year, month, days[i]);
+            long checkIn = createdAt + DateUtils.ONE_DAY;
+            int nights = nightsPattern[i % nightsPattern.length];
+            long checkOut = checkIn + nights * DateUtils.ONE_DAY;
+            String status = checkOut <= today ? BookingStatus.COMPLETED
+                    : checkIn <= today ? BookingStatus.CHECKED_IN : BookingStatus.CONFIRMED;
+            insertBooking(db, userId, typeId, 0, prices[typeIndex],
+                    checkIn, nights, 2, status, createdAt, methods[i % methods.length], true);
+        }
+    }
+
+    private long findId(SQLiteDatabase db, String table, String column, String value) {
+        android.database.Cursor c = null;
+        try {
+            c = db.rawQuery("SELECT id FROM " + table + " WHERE " + column + " = ? LIMIT 1",
+                    new String[]{value});
+            return c.moveToFirst() ? c.getLong(0) : 0;
+        } finally {
+            if (c != null) c.close();
         }
     }
 
