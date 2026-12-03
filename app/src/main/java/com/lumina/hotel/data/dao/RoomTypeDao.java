@@ -104,8 +104,8 @@ public class RoomTypeDao {
                 args.add(String.valueOf(amenityIds.get(i)));
             }
             sql.append(" AND (SELECT COUNT(*) FROM room_type_amenities ra ")
-               .append("WHERE ra.room_type_id = t.id AND ra.amenity_id IN (")
-               .append(placeholders).append(")) = ?");
+                .append("WHERE ra.room_type_id = t.id AND ra.amenity_id IN (")
+                .append(placeholders).append(")) = CAST(? AS INTEGER)");
             args.add(String.valueOf(amenityIds.size()));
         }
 
