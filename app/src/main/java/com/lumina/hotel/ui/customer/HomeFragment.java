@@ -122,8 +122,10 @@ public class HomeFragment extends Fragment {
                 ((MainActivity) getActivity()).switchTab(1); // tab Tìm kiếm
             }
         });
-        btnSeeAllFeatured.setOnClickListener(v -> showNotReadySnackbar());
-        btnSeeAllRecent.setOnClickListener(v -> showNotReadySnackbar());
+        btnSeeAllFeatured.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), RoomListActivity.class)));
+        btnSeeAllRecent.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), RoomListActivity.class)));
     }
 
     private void openRoomDetail(RoomType item) {
