@@ -93,6 +93,12 @@
             android:name=".ui.admin.AdminBookingDetailActivity"
             android:exported="false" />
 
+        <activity
+            android:name="com.lumina.hotel.ui.customer.ForgotPasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
 </manifest>

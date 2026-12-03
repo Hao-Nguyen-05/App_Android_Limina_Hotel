@@ -116,7 +116,8 @@ public class LoginActivity extends AppCompatActivity {
         btnRegisterLink.setOnClickListener(v -> openRegister());
 
         btnGoogle.setOnClickListener(v -> googleSignInLauncher.launch(googleAuthHelper.getSignInIntent()));
-        btnForgotPassword.setOnClickListener(v -> showComingSoon());
+        btnForgotPassword.setOnClickListener(v ->
+                startActivity(new Intent(this, ForgotPasswordActivity.class)));
     }
 
     // ---------------- ĐĂNG NHẬP ----------------
@@ -236,10 +237,6 @@ public class LoginActivity extends AppCompatActivity {
         startActivity(new Intent(this, RegisterActivity.class));
     }
 
-    private void showComingSoon() {
-        Snackbar.make(rootView, R.string.feature_coming_soon,
-                Snackbar.LENGTH_SHORT).show();
-    }
 
     /** Hiện vòng tải và khoá các điều khiển khi đang xử lý. */
     private void setLoading(boolean loading) {

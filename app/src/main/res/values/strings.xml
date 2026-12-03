@@ -710,4 +710,32 @@
     <string name="payment_btn_submit_amount_format">%1$s · %2$s</string>
     <string name="payment_promo_applied_format">Đã áp dụng mã %1$s (-%2$d%%)</string>
 
+    <!-- ===== Quên mật khẩu (OTP giả lập) ===== -->
+    <string name="forgot_title">Quên mật khẩu</string>
+    <string name="forgot_subtitle_account">Nhập email hoặc số điện thoại đã đăng ký để nhận mã xác thực</string>
+    <string name="forgot_subtitle_otp">Nhập mã gồm 6 chữ số vừa được gửi cho bạn</string>
+    <string name="forgot_subtitle_password">Tạo mật khẩu mới cho tài khoản của bạn</string>
+    <string name="forgot_btn_send_otp">Gửi mã xác thực</string>
+    <string name="forgot_label_otp">MÃ XÁC THỰC</string>
+    <string name="forgot_hint_otp">Nhập mã 6 số</string>
+    <string name="forgot_timer_format">Mã hết hạn sau %1$02d:%2$02d</string>
+    <string name="forgot_timer_expired">Mã đã hết hạn, vui lòng gửi lại mã</string>
+    <string name="forgot_btn_verify">Xác nhận</string>
+    <string name="forgot_btn_resend">Gửi lại mã</string>
+    <string name="forgot_label_new_password">MẬT KHẨU MỚI</string>
+    <string name="forgot_hint_new_password">Nhập mật khẩu mới</string>
+    <string name="forgot_label_confirm_password">XÁC NHẬN MẬT KHẨU</string>
+    <string name="forgot_hint_confirm_password">Nhập lại mật khẩu mới</string>
+    <string name="forgot_btn_reset">Đặt lại mật khẩu</string>
+    <string name="forgot_error_not_found">Không tìm thấy tài khoản với thông tin này</string>
+    <string name="forgot_error_google_account">Tài khoản này đăng nhập bằng Google, hãy dùng nút Đăng nhập với Google</string>
+    <string name="forgot_error_otp_required">Vui lòng nhập mã xác thực</string>
+    <string name="forgot_error_otp_wrong_format">Mã không đúng, bạn còn %1$d lần thử</string>
+    <string name="forgot_error_otp_expired">Mã đã hết hạn, vui lòng gửi lại mã</string>
+    <string name="forgot_error_otp_too_many">Bạn đã nhập sai quá nhiều lần, vui lòng gửi lại mã</string>
+    <string name="forgot_otp_sent_notification">Mã xác thực đã được gửi vào thông báo của máy</string>
+    <string name="forgot_otp_dialog_title">Mã xác thực của bạn</string>
+    <string name="forgot_otp_dialog_message_format">Mã OTP: %1$s\nMã có hiệu lực trong 5 phút.</string>
+    <string name="forgot_reset_success">Đã đặt lại mật khẩu, vui lòng đăng nhập</string>
+    <string name="forgot_reset_error">Không đặt lại được mật khẩu, vui lòng thử lại</string>
 </resources>

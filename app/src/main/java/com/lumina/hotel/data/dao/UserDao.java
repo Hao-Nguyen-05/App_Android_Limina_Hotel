@@ -279,6 +279,36 @@ public class UserDao {
                 new String[]{ String.valueOf(userId) });
     }
 
+    /**
+     * Tìm tài khoản theo email HOẶC số điện thoại (dùng cho Quên mật khẩu).
+     * @return User nếu có, null nếu không tìm thấy.
+     */
+    public User findByAccount(String account) {
+        if (account == null || account.trim().isEmpty()) return null;
+        SQLiteDatabase db = helper.getReadableDatabase();
+        Cursor c = null;
+        try {
+            c = db.rawQuery("SELECT * FROM users WHERE email = ? OR phone = ? LIMIT 1",
+                    new String[]{ account.trim(), account.trim() });
+            return c.moveToFirst() ? cursorToUser(c) : null;
+        } finally {
+            if (c != null) c.close();
+        }
+    }
+
+    /**
+     * Đặt lại mật khẩu sau khi đã xác minh OTP (không cần mật khẩu cũ).
+     * @return số dòng bị sửa (1 = thành công).
+     */
+    public int resetPassword(int userId, String newPassword) {
+        if (newPassword == null || newPassword.isEmpty()) return 0;
+        SQLiteDatabase db = helper.getWritableDatabase();
+        ContentValues v = new ContentValues();
+        v.put(UserTable.PASSWORD, PasswordUtil.hash(newPassword));
+        return db.update(UserTable.TABLE_NAME, v, "id = ?",
+                new String[]{ String.valueOf(userId) });
+    }
+
     public int setVip(int userId, boolean vip) {
         SQLiteDatabase db = helper.getWritableDatabase();
         ContentValues v = new ContentValues();
